@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Macros | A.P.M & OEM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .macro-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-black tracking-tighter text-blue-500 uppercase">Gerador de Macros Militar</h1>
+            <p class="text-slate-400 mt-2">Sistema Integrado A.P.M / OEM</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="glass-card p-6 rounded-2xl shadow-xl">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-user-shield mr-2 text-blue-400"></i> Identidade
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Patente</label>
+                            <input type="text" id="patente" placeholder="Ex: CAPITÃO" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nome de Guerra</label>
+                            <input type="text" id="nome" placeholder="Seu nome no RP" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Setor / Unidade</label>
+                            <input type="text" id="setor" placeholder="Ex: A.P.M" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        
+                        <button onclick="gerarSistema()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-300 flex items-center justify-center">
+                            <i class="fas fa-sync-alt mr-2"></i> ATUALIZAR DADOS
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl shadow-xl">
+                    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3">Formatação Discord</h2>
+                    <div id="display-perfil" class="bg-black/40 p-3 rounded border border-dashed border-slate-600 text-center font-mono text-blue-300">
+                        Aguardando dados...
+                    </div>
+                    <button onclick="copiarTexto('display-perfil')" class="mt-3 w-full text-xs bg-slate-700 hover:bg-slate-600 py-2 rounded uppercase font-bold tracking-tighter">
+                        Copiar Nome
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase tracking-tight">Painel de Ações Rápidas</h2>
+                    <span class="bg-blue-500/20 text-blue-400 text-xs px-3 py-1 rounded-full border border-blue-500/30">ONLINE</span>
+                </div>
+
+                <div id="lista-macros" class="grid grid-cols-1 gap-4">
+                    <div class="text-center py-10 text-slate-500 italic">
+                        Preencha seus dados para liberar as macros.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const baseMacros = [
+            { titulo: "Apresentação", texto: "Continência Sr(a) {ID} se apresentando!" },
+            { titulo: "Permissão de Fala", texto: "Tenho permissão para falar senhor(a)?" },
+            { titulo: "Permissão de Saída", texto: "Tenho permissão para me retirar senhor(a)?" },
+            { titulo: "Rádio: Pedir Acompanhamento", texto: "/flobby {ID}, pedindo permissão e acompanhamento até a cidade. TKS pela atenção, QRV." },
+            { titulo: "Rádio: QTX (Saindo)", texto: "/flobby Senhores(as) {ID} indo de QTX, bom trabalho a todos!" },
+            { titulo: "Entrada de Veículo", texto: "/flobby {ID} entrando na base com veículo particular [CARRO - COR]" },
+            { titulo: "Aviso: Área Militar", texto: "Atenção área militar se afaste! Caso precise de ajuda pode tirar suas dúvidas, caso contrário pedimos que se retire por gentileza, para não ser abatido por não acatar a ordem!" },
+            { titulo: "Ordem de Estacionamento", texto: "Por gentileza retire seu veículo de frente a base e estacione atrás da torre, após isso se aproxime a pé que tiraremos suas dúvidas!" },
+            { titulo: "Aviso: Área Restrita", texto: "Área restrita para militar, se retire ou iremos abater de imediato após o terceiro aviso." },
+            { titulo: "Aviso: Ronda de Rotina", texto: "Atenção exército no local fazendo a ronda de rotina. Aquele que for pego com arma de grosso calibre será considerado uma ameaça de alto nível e será abatido! Gentileza guardem suas armas para evitar conflitos." },
+            { titulo: "Aviso: Afastar da VTR", texto: "Sr(a) cidadão favor afaste-se da VTR ou será abatido." }
+        ];
+
+        function gerarSistema() {
+            const p = document.getElementById('patente').value.toUpperCase();
+            const n = document.getElementById('nome').value;
+            const s = document.getElementById('setor').value || 'A.P.M';
+
+            if (!p || !n) {
+                alert('Atenção Militar! Informe Patente e Nome.');
+                return;
+            }
+
+            const idMilitar = `[${p}] ${n} [${s}]`;
+            document.getElementById('display-perfil').innerText = idMilitar;
+
+            const container = document.getElementById('lista-macros');
+            container.innerHTML = '';
+
+            baseMacros.forEach((item, index) => {
+                const macroPronta = item.texto.replace('{ID}', idMilitar);
+                
+                const div = document.createElement('div');
+                div.className = "macro-card glass-card p-4 rounded-xl flex justify-between items-center group";
+                div.innerHTML = `
+                    <div class="flex-1 pr-4">
+                        <h3 class="text-xs font-bold text-blue-400 uppercase mb-1">${item.titulo}</h3>
+                        <p class="text-sm text-slate-200 leading-relaxed">${macroPronta}</p>
+                    </div>
+                    <button onclick="copiarManual('${macroPronta.replace(/'/g, "\\'")}')" class="bg-slate-800 group-hover:bg-blue-600 p-3 rounded-lg transition-colors">
+                        <i class="fas fa-copy text-white"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function copiarTexto(id) {
+            const texto = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(texto);
+            notificar();
+        }
+
+        function copiarManual(texto) {
+            navigator.clipboard.writeText(texto);
+            notificar();
+        }
+
+        function notificar() {
+            // Simples feedback visual
+            const btn = event.currentTarget;
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check text-green-400"></i>';
+            setTimeout(() => btn.innerHTML = original, 1000);
+        }
+    </script>
+</body>
+</html>
